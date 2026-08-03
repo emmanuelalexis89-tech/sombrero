@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Ceremonia del Sombrero Seleccionador — Sistema Basado en Conocimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    h1, h2, h3, .magic-title { font-family: 'Cinzel Decorative', serif; }
+    body, p, button, span, li { font-family: 'Lora', serif; }
+
+    body {
+        background:
+            radial-gradient(ellipse 40% 30% at 15% 15%, rgba(255,183,77,0.14) 0%, transparent 70%),
+            radial-gradient(ellipse 40% 30% at 85% 20%, rgba(255,183,77,0.12) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 40% at 50% 100%, rgba(255,140,50,0.1) 0%, transparent 70%),
+            radial-gradient(circle at 50% 0%, #241a3a 0%, #0a0812 60%, #050408 100%);
+        color: #f3f4f6;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    /* Niebla ambiental con partículas doradas en CSS puro (sin imágenes externas) */
+    .fog-layer {
+        position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+            radial-gradient(2px 2px at 20% 30%, rgba(187,161,92,0.5) 0%, transparent 60%),
+            radial-gradient(2px 2px at 70% 65%, rgba(187,161,92,0.35) 0%, transparent 60%),
+            radial-gradient(1.5px 1.5px at 40% 80%, rgba(187,161,92,0.4) 0%, transparent 60%),
+            radial-gradient(1.5px 1.5px at 85% 20%, rgba(187,161,92,0.3) 0%, transparent 60%);
+        animation: drift 12s ease-in-out infinite alternate;
+    }
+    @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+    /* Velas flotantes del Gran Comedor, dibujadas en CSS, con parpadeo individual */
+    .candles-layer {
+        position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        display: flex; justify-content: space-between; padding: 0 6%;
+    }
+    .candle-col { display: flex; flex-direction: column; align-items: center; gap: 10vh; margin-top: 4vh; }
+    .candle-col:nth-child(2) { margin-top: 12vh; }
+    .candle-col:nth-child(3) { margin-top: 2vh; }
+    .candle {
+        width: 3px; height: 26px; background: linear-gradient(#f8e7c9, #d8b46a);
+        border-radius: 2px; position: relative; opacity: 0.55;
+    }
+    .candle::before {
+        content: ''; position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+        width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: radial-gradient(circle, #fff6d8 0%, #ffd166 45%, #ff9a3c 75%, transparent 100%);
+        box-shadow: 0 0 14px 4px rgba(255, 183, 77, 0.55);
+        animation: flicker 2.4s ease-in-out infinite;
+    }
+    .candle:nth-child(odd)::before { animation-duration: 1.9s; animation-delay: .3s; }
+    .candle:nth-child(3n)::before { animation-duration: 3.1s; animation-delay: .6s; }
+    @keyframes flicker {
+        0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+        45% { opacity: 0.75; transform: translateX(-50%) scale(0.92); }
+        60% { opacity: 1; transform: translateX(-52%) scale(1.05); }
+        80% { opacity: 0.85; transform: translateX(-48%) scale(0.97); }
+    }
+    @media (max-width: 768px) { .candles-layer { display: none; } }
+
+    .magic-card {
+        background: rgba(18, 15, 28, 0.82);
+        border: 2px solid #bba15c;
+        box-shadow: 0 0 40px rgba(187, 161, 92, 0.2), inset 0 0 25px rgba(187, 161, 92, 0.08);
+        backdrop-filter: blur(10px);
+        border-radius: 14px;
+    }
+
+    .floating-hat { animation: floatHat 4s ease-in-out infinite; filter: drop-shadow(0 15px 15px rgba(187,161,92,0.35)); }
+    @keyframes floatHat {
+        0% { transform: translateY(0px) rotate(-2deg); }
+        50% { transform: translateY(-14px) rotate(2deg); }
+        100% { transform: translateY(0px) rotate(-2deg); }
+    }
+
+    .magic-btn {
+        background: linear-gradient(135deg, #2e2640 0%, #1c152a 100%);
+        border: 1px solid #bba15c; color: #f3f4f6;
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        position: relative; overflow: hidden;
+    }
+    .magic-btn::before {
+        content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+        transition: 0.6s;
+    }
+    .magic-btn:hover::before { left: 100%; }
+    .magic-btn:hover { transform: scale(1.02); border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.35); }
+    .magic-btn:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+
+    .house-Gryffindor { color: #ff6b5b; text-shadow: 0 0 15px rgba(255,107,91,0.55); border-color: #ff6b5b !important; }
+    .house-Slytherin { color: #35d488; text-shadow: 0 0 15px rgba(53,212,136,0.5); border-color: #35d488 !important; }
+    .house-Ravenclaw { color: #4fa3e3; text-shadow: 0 0 15px rgba(79,163,227,0.5); border-color: #4fa3e3 !important; }
+    .house-Hufflepuff { color: #f2ce4a; text-shadow: 0 0 15px rgba(242,206,74,0.5); border-color: #f2ce4a !important; }
+
+    .crest-shield {
+        width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+        font-size: 5.5rem; border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+        border: 4px solid; box-shadow: 0 0 40px currentColor inset, 0 0 25px currentColor;
+    }
+
+    .progress-dot { width: 9px; height: 9px; border-radius: 50%; background: #3a3350; transition: all .3s; }
+    .progress-dot.active { background: #ffd700; box-shadow: 0 0 8px #ffd700; }
+
+    .hat-svg { width: 100%; height: 100%; }
+
+    /* Texto tipo "el sombrero está pensando..." con máquina de escribir */
+    .thinking-text {
+        overflow: hidden; white-space: nowrap; border-right: 2px solid #bba15c;
+        margin: 0 auto; animation: typing 1.8s steps(28, end), blinkCursor .75s step-end infinite;
+    }
+    @keyframes typing { from { width: 0; } to { width: 100%; } }
+    @keyframes blinkCursor { from, to { border-color: transparent; } 50% { border-color: #bba15c; } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .floating-hat, .fog-layer, .animate-bounce, .animate-pulse, .candle::before { animation: none !important; }
+        .thinking-text { animation: none; width: auto; border-right: none; }
+    }
+
+    #sound-toggle-btn { width: 46px; height: 46px; font-size: 1.15rem; }
+
+    .house-info-card { background: rgba(255,255,255,0.03); }
+    .link-btn { background: none; border: none; color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; transition: color .2s; }
+    .link-btn:hover { color: #ffd700; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+<div class="fog-layer"></div>
+<div class="candles-layer" aria-hidden="true">
+    <div class="candle-col"><div class="candle"></div><div class="candle"></div><div class="candle"></div></div>
+    <div class="candle-col"><div class="candle"></div><div class="candle"></div></div>
+    <div class="candle-col"><div class="candle"></div><div class="candle"></div><div class="candle"></div></div>
+</div>
+
+<button id="sound-toggle-btn" onclick="toggleAmbientSound()" class="magic-btn fixed top-4 right-4 z-30 rounded-full flex items-center justify-center" aria-label="Activar sonido ambiental">🔇</button>
+
+<div class="w-full max-w-3xl magic-card p-6 md:p-12 z-10 flex flex-col items-center justify-center text-center relative">
+
+    <!-- PANTALLA 1: BIENVENIDA -->
+    <div id="screen-welcome" class="space-y-6 flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl text-yellow-500 font-bold tracking-wider leading-tight">Ceremonia de Selección</h1>
+        <p class="text-gray-400 italic text-sm md:text-md">Sistema Experto Basado en Conocimiento — Motor de Inferencia por Vectores de Atributos</p>
+
+        <div class="w-40 h-40 md:w-56 md:h-56 my-4 flex items-center justify-center floating-hat" aria-hidden="true">
+            <svg class="hat-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="hatBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#8a6a3f"/>
+                        <stop offset="55%" stop-color="#5f4527"/>
+                        <stop offset="100%" stop-color="#3c2a17"/>
+                    </linearGradient>
+                    <radialGradient id="brimShade" cx="50%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#6b4e2c"/>
+                        <stop offset="100%" stop-color="#2e1f10"/>
+                    </radialGradient>
+                </defs>
+                <!-- Ala del sombrero, ondulada -->
+                <path d="M20 158 Q45 148 70 156 Q100 166 130 154 Q160 146 182 158 Q170 172 140 174 Q100 180 60 174 Q30 170 20 158 Z" fill="url(#brimShade)" stroke="#241708" stroke-width="2"/>
+                <!-- Cuerpo cónico, torcido y arrugado -->
+                <path d="M92 20 Q86 60 74 95 Q64 120 96 138 Q126 148 150 132 Q158 110 138 78 Q118 44 112 18 Q104 12 92 20 Z" fill="url(#hatBody)" stroke="#241708" stroke-width="2"/>
+                <!-- Pliegues del sombrero -->
+                <path d="M96 34 Q88 66 80 96" stroke="#2e1f10" stroke-width="2" fill="none" opacity="0.6"/>
+                <path d="M116 40 Q122 74 136 100" stroke="#2e1f10" stroke-width="2" fill="none" opacity="0.5"/>
+                <path d="M100 100 Q118 112 140 108" stroke="#2e1f10" stroke-width="2" fill="none" opacity="0.5"/>
+                <!-- Punta caída -->
+                <path d="M92 20 Q78 12 64 22 Q70 30 84 28 Q90 26 92 20 Z" fill="url(#hatBody)" stroke="#241708" stroke-width="2"/>
+                <!-- Cinturón -->
+                <path d="M70 118 Q100 132 148 116" stroke="#1a1108" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85"/>
+                <!-- Ojos y boca expresivos (rasgo característico del personaje animado) -->
+                <path d="M100 88 Q104 84 108 88" stroke="#f3e6c8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M120 90 Q124 86 128 90" stroke="#f3e6c8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M98 106 Q114 116 132 104" stroke="#f3e6c8" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <p class="text-lg text-gray-300 max-w-lg leading-relaxed">
+            Responde cada dilema con honestidad. Cada opción aporta puntaje a distintos perfiles de personalidad;
+            al final, el motor de inferencia calculará el perfil dominante y revelará tu casa.
+        </p>
+
+        <button onclick="startCeremony()" class="magic-btn px-8 py-3 rounded-full text-lg font-bold uppercase tracking-widest mt-4">
+            Colocarse el Sombrero
+        </button>
+        <button onclick="openHousesInfo()" class="link-btn text-sm">Conocer las cuatro casas</button>
+    </div>
+
+    <!-- PANTALLA 2: PREGUNTAS -->
+    <div id="screen-questions" class="hidden w-full space-y-6">
+        <div class="flex justify-between items-center border-b border-gray-700 pb-4">
+            <span id="question-counter" class="text-yellow-500 tracking-wider text-sm font-bold">DILEMA 1 DE 4</span>
+            <div id="progress-dots" class="flex gap-2"></div>
+        </div>
+
+        <div class="min-h-28 flex items-center justify-center">
+            <h2 id="question-text" class="text-xl md:text-2xl text-gray-200 leading-snug font-semibold">Cargando dilema...</h2>
+        </div>
+
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4"></div>
+    </div>
+
+    <!-- PANTALLA 3: HATSTALL (EMPATE) -->
+    <div id="screen-hatstall" class="hidden w-full space-y-6 flex flex-col items-center">
+        <h2 class="text-2xl md:text-3xl text-purple-400 font-bold animate-pulse">¡Un Hatstall!</h2>
+        <p class="text-gray-300 max-w-xl text-center italic">
+            Tu perfil muestra un empate entre dos o más rasgos dominantes. Una última decisión resolverá el conflicto.
+        </p>
+        <div class="w-20 h-20" aria-hidden="true">
+            <svg class="hat-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 158 Q45 148 70 156 Q100 166 130 154 Q160 146 182 158 Q170 172 140 174 Q100 180 60 174 Q30 170 20 158 Z" fill="#4a331c" stroke="#241708" stroke-width="2"/>
+                <path d="M92 20 Q86 60 74 95 Q64 120 96 138 Q126 148 150 132 Q158 110 138 78 Q118 44 112 18 Q104 12 92 20 Z" fill="#6b4e2c" stroke="#241708" stroke-width="2"/>
+                <path d="M70 118 Q100 132 148 116" stroke="#1a1108" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+        </div>
+        <p class="text-lg text-yellow-500 font-bold text-center">
+            ¿Por qué legado te gustaría ser recordado?
+        </p>
+        <div id="hatstall-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full pt-2"></div>
+    </div>
+
+    <!-- PANTALLA 3.5: SUSPENSO ("el sombrero piensa") -->
+    <div id="screen-thinking" class="hidden w-full space-y-8 flex flex-col items-center py-10">
+        <div class="w-28 h-28" aria-hidden="true">
+            <svg class="hat-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 158 Q45 148 70 156 Q100 166 130 154 Q160 146 182 158 Q170 172 140 174 Q100 180 60 174 Q30 170 20 158 Z" fill="#4a331c" stroke="#241708" stroke-width="2"/>
+                <path d="M92 20 Q86 60 74 95 Q64 120 96 138 Q126 148 150 132 Q158 110 138 78 Q118 44 112 18 Q104 12 92 20 Z" fill="#6b4e2c" stroke="#241708" stroke-width="2"/>
+                <path d="M70 118 Q100 132 148 116" stroke="#1a1108" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+        </div>
+        <p id="thinking-text" class="thinking-text text-lg md:text-xl text-yellow-500 italic font-semibold px-2"></p>
+    </div>
+
+    <!-- PANTALLA 4: REVELACIÓN FINAL -->
+    <div id="screen-reveal" class="hidden w-full space-y-6 flex flex-col items-center">
+        <h3 class="text-md uppercase tracking-widest text-gray-400 italic">El veredicto del sistema experto es...</h3>
+
+        <div class="w-44 h-44 md:w-56 md:h-56 my-4 flex items-center justify-center">
+            <div id="reveal-crest" class="crest-shield animate-bounce"></div>
+        </div>
+
+        <h1 id="reveal-house-name" class="text-4xl md:text-6xl font-black tracking-widest uppercase">CASA</h1>
+
+        <p id="reveal-description" class="text-lg text-gray-300 max-w-xl leading-relaxed italic px-4">Descripción de tu perfil.</p>
+
+        <div id="score-breakdown" class="w-full max-w-md text-left text-sm text-gray-400 space-y-1 pt-2"></div>
+
+        <div class="pt-6 w-full border-t border-gray-800 flex flex-col items-center space-y-4">
+            <p id="reveal-lema" class="text-md italic max-w-md font-semibold">Lema de la casa.</p>
+            <button onclick="resetCeremony()" class="magic-btn px-6 py-2 rounded-full text-sm font-semibold tracking-wider mt-4">
+                Intentar de Nuevo
+            </button>
+            <button onclick="openHousesInfo()" class="link-btn text-sm">Ver información de las cuatro casas</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: INFORMACIÓN DE LAS CASAS -->
+<div id="houses-info-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" style="background: rgba(5,4,8,0.88);">
+    <div class="magic-card max-w-2xl w-full p-6 md:p-8 relative" style="max-height: 85vh; overflow-y: auto;">
+        <button onclick="closeHousesInfo()" class="absolute top-4 right-4 text-gray-400 hover:text-yellow-500 text-2xl leading-none" aria-label="Cerrar">✕</button>
+        <h2 class="text-2xl md:text-3xl text-yellow-500 font-bold mb-2 text-left">Las Cuatro Casas</h2>
+        <p class="text-sm text-gray-400 mb-6 text-left">Guía rápida del sistema experto: rasgos que identifican a cada perfil.</p>
+        <div id="houses-info-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+</div>
+
+<div class="mt-6 text-center text-xs text-gray-500 tracking-wider z-10 max-w-md space-y-1 leading-relaxed">
+    <p>Práctica: Sistema Basado en Conocimiento — Motor de Inferencia Proporcional por Vectores de Atributos</p>
+</div>
+
+<script>
+    // === SONIDOS (Web Audio API, generados en tiempo real) ===
+    let audioCtx;
+    function getAudioContext() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx;
+    }
+    function playMagicSound() {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            for (let i = 0; i < 4; i++) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25 * Math.pow(1.25, i), now + i * 0.08);
+                gain.gain.setValueAtTime(0.1, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.5);
+                osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.5);
+            }
+        } catch(e) {}
+    }
+    function playRevealSound() {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(330, now + 2);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+            osc.start(now); osc.stop(now + 2.2);
+            setTimeout(playMagicSound, 1800);
+        } catch(e) {}
+    }
+
+    // Murmullo grave y rasposo, como si el sombrero estuviera "pensando" en voz baja.
+    // Se genera con ruido filtrado + un oscilador grave modulado, sin usar ningún audio pregrabado.
+    function playThinkingMurmur(durationSec) {
+        try {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            // Ruido rosa/rasposo como textura de "voz vieja"
+            const bufferSize = ctx.sampleRate * durationSec;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            let lastOut = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                lastOut = (lastOut + 0.02 * white) / 1.02;
+                data[i] = lastOut * 3.2;
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const noiseFilter = ctx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(180, now);
+            noiseFilter.Q.value = 0.7;
+
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.0001, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.05, now + 0.3);
+            noiseGain.gain.setValueAtTime(0.05, now + durationSec - 0.4);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noise.start(now);
+            noise.stop(now + durationSec);
+
+            // Oscilador grave modulado en volumen, simulando cadencia de "habla" pensativa
+            const voiceOsc = ctx.createOscillator();
+            voiceOsc.type = 'sawtooth';
+            voiceOsc.frequency.setValueAtTime(75, now);
+
+            const voiceFilter = ctx.createBiquadFilter();
+            voiceFilter.type = 'lowpass';
+            voiceFilter.frequency.setValueAtTime(320, now);
+
+            const voiceGain = ctx.createGain();
+            voiceGain.gain.setValueAtTime(0, now);
+
+            voiceOsc.connect(voiceFilter);
+            voiceFilter.connect(voiceGain);
+            voiceGain.connect(ctx.destination);
+            voiceOsc.start(now);
+            voiceOsc.stop(now + durationSec);
+
+            // Pulsos de "sílabas" para simular cadencia de murmullo pensativo
+            const syllables = Math.floor(durationSec / 0.35);
+            for (let i = 0; i < syllables; i++) {
+                const t = now + i * 0.35 + Math.random() * 0.05;
+                voiceGain.gain.setValueAtTime(0, t);
+                voiceGain.gain.linearRampToValueAtTime(0.035 + Math.random() * 0.02, t + 0.08);
+                voiceGain.gain.linearRampToValueAtTime(0, t + 0.28);
+            }
+        } catch(e) {}
+    }
+
+    // === BASE DE CONOCIMIENTO ===
+    const CASAS = {
+        "Gryffindor": {
+            emoji: "🦁", animal: "León", colorClass: "house-Gryffindor", colorHex: "#ff6b5b",
+            rasgos: ["Valentía", "Coraje", "Determinación", "Nobleza"],
+            descripcion: "el perfil del valor, el coraje indomable y la acción decidida ante el peligro.",
+            lema: "Que la osadía guíe siempre tus decisiones."
+        },
+        "Slytherin": {
+            emoji: "🐍", animal: "Serpiente", colorClass: "house-Slytherin", colorHex: "#35d488",
+            rasgos: ["Ambición", "Astucia", "Liderazgo", "Determinación"],
+            descripcion: "el perfil de la ambición, el ingenio estratégico y la determinación de acero.",
+            lema: "Maximiza tus talentos para forjar tu propio camino."
+        },
+        "Ravenclaw": {
+            emoji: "🦅", animal: "Águila", colorClass: "house-Ravenclaw", colorHex: "#4fa3e3",
+            rasgos: ["Inteligencia", "Sabiduría", "Creatividad", "Curiosidad"],
+            descripcion: "el perfil del intelecto, la curiosidad insaciable y el pensamiento analítico.",
+            lema: "Que tu mente analítica ilumine el sendero."
+        },
+        "Hufflepuff": {
+            emoji: "🦡", animal: "Tejón", colorClass: "house-Hufflepuff", colorHex: "#f2ce4a",
+            rasgos: ["Lealtad", "Paciencia", "Justicia", "Trabajo en equipo"],
+            descripcion: "el perfil de la lealtad, la honestidad y el trabajo constante en equipo.",
+            lema: "Que tu bondad y espíritu justo sean tu sello."
+        }
+    };
+
+    const PREGUNTAS = [
+        {
+            enunciado: "Te topas con un misterioso cofre en el bosque. ¿Cómo procedes?",
+            options: [
+                { text: "Lo examino minuciosamente, buscando patrones o trampas.", scores: { Ravenclaw: 3, Slytherin: 1 } },
+                { text: "¡Lo abro al instante! La curiosidad y el valor me empujan.", scores: { Gryffindor: 3 } },
+                { text: "Reúno a mis aliados; abrirlo juntos es más seguro.", scores: { Hufflepuff: 3 } },
+                { text: "Busco cómo aprovechar su contenido a mi favor.", scores: { Slytherin: 3, Ravenclaw: 1 } }
+            ]
+        },
+        {
+            enunciado: "¿Qué ideal valoras más en las personas de tu entorno?",
+            options: [
+                { text: "Su intelecto y su búsqueda genuina de conocimiento.", scores: { Ravenclaw: 3 } },
+                { text: "Su fidelidad ante cualquier adversidad y su amabilidad.", scores: { Hufflepuff: 3 } },
+                { text: "Su ambición y determinación para superarse.", scores: { Slytherin: 3 } },
+                { text: "Su valor para alzar la voz ante una injusticia.", scores: { Gryffindor: 3 } }
+            ]
+        },
+        {
+            enunciado: "Ves a un compañero copiar en un examen. ¿Cómo actúas?",
+            options: [
+                { text: "Guardo el secreto; la confianza es sagrada.", scores: { Hufflepuff: 3, Slytherin: 1 } },
+                { text: "Lo confronto directamente después de clase.", scores: { Gryffindor: 3 } },
+                { text: "Le pregunto discretamente el método; me intriga.", scores: { Ravenclaw: 3 } },
+                { text: "Guardo el dato; podría serme útil después.", scores: { Slytherin: 3 } }
+            ]
+        },
+        {
+            enunciado: "Entras a una gran biblioteca antigua. ¿Qué te atrapa primero?",
+            options: [
+                { text: "Los manuscritos raros, llenos de conocimiento oculto.", scores: { Ravenclaw: 3 } },
+                { text: "El ambiente cálido y acogedor del lugar.", scores: { Hufflepuff: 3 } },
+                { text: "Un libro sobre grandes hazañas y hazañas heroicas.", scores: { Gryffindor: 3 } },
+                { text: "Los textos sobre estrategia, poder e influencia.", scores: { Slytherin: 3 } }
+            ]
+        },
+        {
+            enunciado: "Tu equipo tiene un proyecto importante y el plazo se acorta de repente. ¿Qué haces?",
+            options: [
+                { text: "Tomo el mando y propongo atacar el problema sin dudar.", scores: { Gryffindor: 3 } },
+                { text: "Diseño una estrategia que optimice cada recurso disponible.", scores: { Slytherin: 3, Ravenclaw: 1 } },
+                { text: "Reorganizo tareas para que nadie del equipo quede sobrecargado.", scores: { Hufflepuff: 3 } },
+                { text: "Analizo a fondo el problema antes de mover una sola pieza.", scores: { Ravenclaw: 3 } }
+            ]
+        },
+        {
+            enunciado: "Encuentras una puerta cerrada con un acertijo mágico. ¿Cómo reaccionas?",
+            options: [
+                { text: "Pruebo hechizos hasta romperla; prefiero actuar que pensar de más.", scores: { Gryffindor: 3 } },
+                { text: "Busco la trampa oculta detrás del acertijo antes de responder.", scores: { Slytherin: 2, Ravenclaw: 2 } },
+                { text: "Disfruto resolviendo el enigma paso a paso, por el placer de entenderlo.", scores: { Ravenclaw: 3 } },
+                { text: "Espero y ayudo a quien lo esté intentando resolver conmigo.", scores: { Hufflepuff: 3 } }
+            ]
+        },
+        {
+            enunciado: "Si pudieras elegir un solo objeto mágico para toda tu vida, ¿cuál sería?",
+            options: [
+                { text: "Una espada que nunca falla en defender lo correcto.", scores: { Gryffindor: 3 } },
+                { text: "Un anillo capaz de multiplicar mi influencia y poder.", scores: { Slytherin: 3 } },
+                { text: "Un libro que responde cualquier pregunta que le hagas.", scores: { Ravenclaw: 3 } },
+                { text: "Un talismán que protege siempre a quienes quiero.", scores: { Hufflepuff: 3 } }
+            ]
+        },
+        {
+            enunciado: "Un desconocido te pide ayuda a mitad de la noche sin dar explicaciones. ¿Qué haces?",
+            options: [
+                { text: "Ayudo de inmediato; ya preguntaré los detalles después.", scores: { Gryffindor: 2, Hufflepuff: 1 } },
+                { text: "Evalúo qué puedo ganar o arriesgar antes de comprometerme.", scores: { Slytherin: 3 } },
+                { text: "Pido que me explique la situación completa antes de decidir.", scores: { Ravenclaw: 3 } },
+                { text: "Ayudo sin condiciones; nadie debería enfrentar algo solo.", scores: { Hufflepuff: 3 } }
+            ]
+        }
+    ];
+
+    const HATSTALL_DECISION = {
+        Gryffindor: "Ser recordado como el líder valiente que defendió el bien común.",
+        Slytherin: "Ser recordado como el estratega que redefinió las reglas del éxito.",
+        Ravenclaw: "Ser recordado como el sabio cuyas ideas cambiaron el entendimiento.",
+        Hufflepuff: "Ser recordado como el amigo más leal y constante de todos."
+    };
+
+    // === SONIDO AMBIENTAL DE FONDO (drone místico en loop, 100% sintetizado) ===
+    let ambientNodes = null;
+    let ambientOn = false;
+
+    function startAmbientDrone() {
+        if (ambientNodes) return;
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.045, now + 3);
+        masterGain.connect(ctx.destination);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(280, now);
+        filter.connect(masterGain);
+
+        // Tres capas graves en un intervalo abierto (raíz, quinta, octava ligeramente desafinada)
+        // para lograr un "pad" sostenido y algo inquietante, sin melodía reconocible.
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine'; osc1.frequency.setValueAtTime(55, now);
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'sine'; osc2.frequency.setValueAtTime(55 * 1.5, now);
+        const osc3 = ctx.createOscillator();
+        osc3.type = 'triangle'; osc3.frequency.setValueAtTime(55 * 2.015, now);
+
+        osc1.connect(filter); osc2.connect(filter); osc3.connect(filter);
+
+        // LFO que hace "respirar" el filtro, dando sensación de misterio/tensión
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine'; lfo.frequency.setValueAtTime(0.06, now);
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.setValueAtTime(110, now);
+        lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
+
+        osc1.start(now); osc2.start(now); osc3.start(now); lfo.start(now);
+
+        ambientNodes = { ctx, masterGain, osc1, osc2, osc3, lfo };
+        ambientOn = true;
+        updateSoundToggleUI();
+    }
+
+    function stopAmbientDrone() {
+        if (!ambientNodes) return;
+        const { ctx, masterGain, osc1, osc2, osc3, lfo } = ambientNodes;
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(0, now + 1.2);
+        setTimeout(() => {
+            try { osc1.stop(); osc2.stop(); osc3.stop(); lfo.stop(); } catch(e) {}
+        }, 1300);
+        ambientNodes = null;
+        ambientOn = false;
+        updateSoundToggleUI();
+    }
+
+    function toggleAmbientSound() {
+        if (ambientOn) stopAmbientDrone(); else startAmbientDrone();
+    }
+
+    function updateSoundToggleUI() {
+        const btn = document.getElementById('sound-toggle-btn');
+        if (!btn) return;
+        btn.innerText = ambientOn ? '🔊' : '🔇';
+        btn.setAttribute('aria-label', ambientOn ? 'Silenciar ambiente' : 'Activar sonido ambiental');
+    }
+
+    // === MODAL: INFORMACIÓN DE LAS CASAS ===
+    function openHousesInfo() {
+        const grid = document.getElementById('houses-info-grid');
+        grid.innerHTML = '';
+        Object.entries(CASAS).forEach(([nombre, info]) => {
+            const card = document.createElement('div');
+            card.className = `house-info-card p-4 rounded-lg border-2 text-left ${info.colorClass}`;
+            card.innerHTML = `
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl" aria-hidden="true">${info.emoji}</span>
+                    <div>
+                        <h3 class="font-bold text-lg ${info.colorClass}">${nombre}</h3>
+                        <p class="text-xs text-gray-500">Animal representativo: ${info.animal}</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 mb-2">${info.rasgos.join(' · ')}</p>
+                <p class="text-sm text-gray-300 italic leading-relaxed">Corresponde a ${info.descripcion}</p>
+            `;
+            grid.appendChild(card);
+        });
+        document.getElementById('houses-info-modal').classList.remove('hidden');
+    }
+
+    function closeHousesInfo() {
+        document.getElementById('houses-info-modal').classList.add('hidden');
+    }
+
+    document.getElementById('houses-info-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'houses-info-modal') closeHousesInfo();
+    });
+
+    // === MOTOR DE INFERENCIA (Estado) ===
+    let currentQuestionIdx = 0;
+    let cumulativeScores = { Gryffindor: 0, Slytherin: 0, Ravenclaw: 0, Hufflepuff: 0 };
+
+    function renderDots() {
+        const container = document.getElementById('progress-dots');
+        container.innerHTML = '';
+        PREGUNTAS.forEach((_, idx) => {
+            const dot = document.createElement('span');
+            dot.className = 'progress-dot' + (idx < currentQuestionIdx ? ' active' : '');
+            container.appendChild(dot);
+        });
+    }
+
+    function startCeremony() {
+        playMagicSound();
+        startAmbientDrone();
+        document.getElementById('screen-welcome').classList.add('hidden');
+        document.getElementById('screen-questions').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = PREGUNTAS[currentQuestionIdx];
+        document.getElementById('question-counter').innerText = `Dilema ${currentQuestionIdx + 1} de ${PREGUNTAS.length}`;
+        document.getElementById('question-text').innerText = q.enunciado;
+        renderDots();
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "magic-btn p-5 rounded-lg text-left text-sm md:text-md leading-relaxed hover:text-white";
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt.scores);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(scores) {
+        playMagicSound();
+        for (let casa in scores) cumulativeScores[casa] += scores[casa];
+        currentQuestionIdx++;
+        if (currentQuestionIdx < PREGUNTAS.length) loadQuestion();
+        else evaluateDestiny();
+    }
+
+    const THINKING_PHRASES = [
+        "Mmm... interesante combinación de rasgos...",
+        "Veo determinación, y también algo más...",
+        "Difícil decisión... hay más de un camino posible...",
+        "Sí... ya lo tengo claro..."
+    ];
+
+    function evaluateDestiny() {
+        const maxVal = Math.max(...Object.values(cumulativeScores));
+        const winners = Object.keys(cumulativeScores).filter(c => cumulativeScores[c] === maxVal);
+        showThinkingScreen(() => {
+            if (winners.length > 1) triggerHatstall(winners);
+            else revealHouse(winners[0]);
+        });
+    }
+
+    function showThinkingScreen(onDone) {
+        document.getElementById('screen-questions').classList.add('hidden');
+        const screen = document.getElementById('screen-thinking');
+        screen.classList.remove('hidden');
+
+        const totalDuration = THINKING_PHRASES.length * 1.9;
+        playThinkingMurmur(totalDuration);
+
+        const textEl = document.getElementById('thinking-text');
+        let idx = 0;
+        function nextPhrase() {
+            textEl.style.animation = 'none';
+            void textEl.offsetWidth; // reinicia la animación de máquina de escribir
+            textEl.innerText = THINKING_PHRASES[idx];
+            textEl.style.animation = '';
+            idx++;
+            if (idx < THINKING_PHRASES.length) {
+                setTimeout(nextPhrase, 1900);
+            } else {
+                setTimeout(() => {
+                    screen.classList.add('hidden');
+                    onDone();
+                }, 1600);
+            }
+        }
+        nextPhrase();
+    }
+
+    function triggerHatstall(contendingHouses) {
+        document.getElementById('screen-questions').classList.add('hidden');
+        document.getElementById('screen-hatstall').classList.remove('hidden');
+        const container = document.getElementById('hatstall-options');
+        container.innerHTML = '';
+        contendingHouses.forEach(casa => {
+            const btn = document.createElement('button');
+            btn.className = "magic-btn p-5 rounded-lg text-center font-semibold text-gray-200 hover:text-white";
+            btn.innerText = HATSTALL_DECISION[casa];
+            btn.onclick = () => { playRevealSound(); revealHouse(casa); };
+            container.appendChild(btn);
+        });
+    }
+
+    function revealHouse(finalHouse) {
+        playRevealSound();
+        document.getElementById('screen-questions').classList.add('hidden');
+        document.getElementById('screen-hatstall').classList.add('hidden');
+
+        const info = CASAS[finalHouse];
+        const crest = document.getElementById('reveal-crest');
+        crest.innerText = info.emoji;
+        crest.style.color = info.colorHex;
+        crest.style.borderColor = info.colorHex;
+
+        const nameEl = document.getElementById('reveal-house-name');
+        nameEl.innerText = finalHouse;
+        nameEl.className = "text-4xl md:text-6xl font-black tracking-widest uppercase";
+        nameEl.classList.add(info.colorClass);
+
+        document.getElementById('reveal-description').innerText = "Tu perfil corresponde a " + info.descripcion;
+        const lema = document.getElementById('reveal-lema');
+        lema.innerText = info.lema;
+        lema.className = `text-md italic max-w-md font-semibold ${info.colorClass}`;
+
+        // Desglose de puntajes (transparencia del motor de inferencia)
+        const breakdown = document.getElementById('score-breakdown');
+        breakdown.innerHTML = '<p class="uppercase tracking-widest text-xs mb-2 text-gray-500">Vector de puntajes acumulados</p>';
+        Object.entries(cumulativeScores).sort((a,b) => b[1]-a[1]).forEach(([casa, val]) => {
+            const row = document.createElement('div');
+            row.className = "flex justify-between border-b border-gray-800 py-1";
+            row.innerHTML = `<span>${CASAS[casa].emoji} ${casa}</span><span>${val} pts</span>`;
+            breakdown.appendChild(row);
+        });
+
+        document.getElementById('screen-reveal').classList.remove('hidden');
+    }
+
+    function resetCeremony() {
+        playMagicSound();
+        currentQuestionIdx = 0;
+        cumulativeScores = { Gryffindor: 0, Slytherin: 0, Ravenclaw: 0, Hufflepuff: 0 };
+        document.getElementById('screen-reveal').classList.add('hidden');
+        document.getElementById('screen-thinking').classList.add('hidden');
+        document.getElementById('screen-welcome').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
